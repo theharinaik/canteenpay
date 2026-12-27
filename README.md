@@ -8,6 +8,12 @@ The central engineering problem is a missing or duplicated payment confirmation.
 
 ![Desktop student menu](docs/screenshots/desktop-menu.png)
 
+## Online demonstration
+
+[Render Free and Neon Free setup, environment variables and verification](docs/DEPLOYMENT.md)
+
+The Docker image uses Java 21 and the cloud profile. Render provides the HTTPS proxy and PORT. Neon stores orders over verified TLS. Free services sleep and can take several minutes to wake. Payment recovery runs only while the JVM is awake. A live URL has not been verified.
+
 ## Workflows
 
 - **Student** — register, sign in, choose quantities, review the receipt, pay through hosted Test Mode Checkout and revisit My orders.
@@ -97,27 +103,23 @@ An admin request locks a paid order and persists a pending refund, unique receip
 
 Install JDK 21, Docker with Compose and PowerShell 7. Run commands from the repository root. Set JAVA_HOME to your JDK. The Maven Wrapper downloads Maven on first use. Reserve localhost ports 5432 and 8080.
 
-1. In the Razorpay dashboard select **Test Mode** and generate a test key pair. Never use live credentials. Choose a separate random webhook secret for local use. A provider subscription is optional.
-2. Start Docker and run the following in PowerShell.
+1. In the Razorpay dashboard select Test Mode and generate a test key pair. Use a separate random local webhook secret if you skip webhook setup.
+2. Start Docker Desktop. For repeat launches, optionally copy .env.example to .env once. Replace the placeholders locally. Use the existing database name, username and password if a volume already exists. Set POSTGRES_PASSWORD and DB_PASSWORD to the same value. The script accepts either password on its own. Use literal NAME=value lines without inline comments or shell commands. Process variables take precedence. Never commit this file.
+3. From PowerShell run the command below. Missing secrets are prompted privately. The script checks local settings, starts PostgreSQL without recreating the existing container, verifies a database login and launches Spring Boot. Open [localhost:8080](http://localhost:8080). The app seeds five dishes in an empty menu. The dev server uses the existing canteenpay Compose project even from another checkout. Run only one local app at a time.
 
 ```powershell
-.\mvnw.cmd -v
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 .\start-dev.ps1
-docker compose up -d
-docker compose ps
 ```
 
-The helper prompts for a local database password, test key ID, API secret and webhook secret. It sets the dev profile and exports matching Compose and Spring database variables for this shell. Shell variables override Compose file defaults. Keep the same database password for an existing volume. The example file documents the variable names. Spring does not load a Compose .env automatically. Never commit filled credentials.
+For a configuration and database check without launching Spring Boot use `.\start-dev.ps1 -CheckOnly`. The script restores the caller’s environment when it exits. It does not validate credentials through a live payment API.
 
-3. When PostgreSQL is healthy, run `.\mvnw.cmd spring-boot:run` and open [localhost:8080](http://localhost:8080). The app seeds five dishes in an empty menu. Register a student and place an order.
 4. For an admin demo, register a separate account and replace the example email below with its normalized email. Run in a second terminal, then sign out and back in.
 
 ```powershell
 docker exec canteenpay-postgres psql -U canteenpay_user -d canteenpay -c "UPDATE users SET role = 'ADMIN' WHERE email = 'staff@example.invalid';"
 ```
 
-Stop the app with Ctrl+C. Run `docker compose stop` from the configured shell to retain the database volume.
+Stop the app with Ctrl+C. Run `docker stop canteenpay-postgres` only if no other local app uses it to retain the database volume.
 
 ## Verification
 
@@ -133,8 +135,8 @@ The first command uses in-memory H2 in PostgreSQL compatibility mode. The second
 
 | Local release check | Result |
 | --- | --- |
-| JDK 21 clean build and H2 | 116 passed, zero errors, failures or skips |
-| PostgreSQL 16.16 | Same 116 tests passed, zero errors, failures or skips |
+| JDK 21 clean build and H2 | 117 passed, zero errors, failures or skips |
+| PostgreSQL 16.16 | Same 117 tests passed, zero errors, failures or skips |
 | Chrome with synthetic accounts | Registration, login, order placement, student 403 and admin 200 passed |
 
 The [CI workflow](.github/workflows/verify.yml) runs both suites on public repository pushes and pull requests with a disposable PostgreSQL service. Tests use a fake gateway and local signature fixtures. SDK initialization needs no provider traffic.
@@ -153,6 +155,6 @@ These captures use synthetic accounts with account and order fields masked.
 
 ## Known limitations
 
-This is a Test Mode portfolio application. Keep it local. The [dependency assessment](docs/DEPENDENCIES.md) records unresolved Spring version matches. There is no login throttling, automatic expiry of abandoned orders or production TLS configuration. Hibernate updates the schema directly. Payment initiation holds a database lock during an external call. Future work includes a supported Spring release line, migrations, rate limits and monitoring for unresolved payments.
+This is a Test Mode portfolio application. Use synthetic demo accounts only. The [dependency assessment](docs/DEPENDENCIES.md) records unresolved Spring version matches. There is no login throttling, automatic expiry of abandoned orders or application-managed TLS termination. Hibernate updates the schema directly. Payment initiation holds a database lock during an external call. Future work includes a supported Spring release line, migrations, rate limits and monitoring for unresolved payments.
 
 See [third-party notices and artwork credits](docs/ATTRIBUTION.md).

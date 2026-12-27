@@ -63,6 +63,13 @@ class AuthIntegrationTests {
         assertThat(userRepository.count()).isZero();
     }
 
+    @Test
+    void healthIsPublicAndDoesNotExposeDiagnostics() throws Exception {
+        mockMvc.perform(get("/healthz"))
+            .andExpect(status().isOk())
+            .andExpect(content().string("ok"));
+    }
+
     @BeforeEach
     void cleanDatabase() {
         adminActionRepository.deleteAll();

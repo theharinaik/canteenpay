@@ -42,7 +42,7 @@ public class SecurityConfig {
                 .ignoringRequestMatchers("/webhooks/razorpay")
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/login", "/register", "/css/**", "/js/**", "/img/**", "/favicon.svg", "/webhooks/razorpay", "/error").permitAll()
+                .requestMatchers("/", "/healthz", "/login", "/register", "/css/**", "/js/**", "/img/**", "/favicon.svg", "/webhooks/razorpay", "/error").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
