@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1
 FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /build
-COPY .mvn/ .mvn/
+COPY .mvn/docker-settings.xml /build/settings.xml
 COPY pom.xml ./
 COPY src/main/ src/main/
-RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp -Dmaven.test.skip=true package && \
+RUN --mount=type=cache,target=/root/.m2 mvn -s settings.xml -B -ntp -Dmaven.test.skip=true package && \
     java -Djarmode=tools -jar target/canteenpay-*.jar extract --layers --launcher --destination /layers
 
 FROM eclipse-temurin:21-jre-jammy
