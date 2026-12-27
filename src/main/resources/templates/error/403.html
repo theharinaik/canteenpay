@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Access Denied - CanteenPay')}"></head>
+<body>
+    <a th:replace="~{fragments/layout :: skipLink}"></a>
+    <header th:replace="~{fragments/layout :: navbar('')}"></header>
+
+    <main id="main-content" class="cp-main">
+        <div class="cp-container">
+            <div class="cp-error-card">
+                <div class="cp-error-code">403</div>
+                <h1>Access denied</h1>
+                <p>You do not have permission to view this page.</p>
+                <div class="actions">
+                    <a class="btn btn-primary" th:href="@{/}">Go home</a>
+                    <a class="btn btn-secondary" th:href="@{/menu}">Browse menu</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

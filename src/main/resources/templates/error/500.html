@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Server Error - CanteenPay')}"></head>
+<body>
+    <a th:replace="~{fragments/layout :: skipLink}"></a>
+    <header th:replace="~{fragments/layout :: navbar('')}"></header>
+
+    <main id="main-content" class="cp-main">
+        <div class="cp-container">
+            <div class="cp-error-card">
+                <div class="cp-error-code">500</div>
+                <h1>Something went wrong</h1>
+                <p>Sorry, we could not complete your request right now. Please try again in a moment.</p>
+                <div class="actions">
+                    <a class="btn btn-primary" th:href="@{/}">Go home</a>
+                    <a class="btn btn-secondary" th:href="@{/orders}">My orders</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Orders - CanteenPay')}"></head>
+<body class="has-tabbar">
+    <a th:replace="~{fragments/layout :: skipLink}"></a>
+    <header th:replace="~{fragments/layout :: navbar('orders')}"></header>
+
+    <main id="main-content" class="cp-main">
+        <div class="cp-container">
+            <div class="cp-page-head">
+                <div>
+                    <h1>My Orders</h1>
+                    <p class="cp-page-subtitle">Your past and current orders, newest first.</p>
+                </div>
+                <div class="header-actions">
+                    <a class="btn btn-primary" th:href="@{/menu}">Browse menu</a>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <div th:if="${#lists.isEmpty(orders)}" class="cp-empty">
+                <h2>No orders yet</h2>
+                <p>You have not placed any orders yet. Visit the menu to place your first order.</p>
+                <a class="btn btn-primary" th:href="@{/menu}">Browse menu</a>
+            </div>
+
+            <div class="cp-orders-list" th:if="${!#lists.isEmpty(orders)}">
+                <article class="cp-order-card" th:each="order : ${orders}">
+                    <div class="cp-order-card-main">
+                        <a class="cp-order-card-id"
+                           th:href="@{/orders/{id}(id=${order.publicId})}"
+                           th:text="'Order #' + ${#strings.substring(order.publicId.toString(), 0, 8)}">Order #12345678</a>
+                        <div class="cp-order-card-meta">
+                            <span class="status-badge"
+                                  th:classappend="'status-' + ${#strings.toLowerCase(order.status)}"
+                                  th:text="${order.status}">CREATED</span>
+                            <span th:if="${order.refundStatus != null}"
+                                  class="status-badge"
+                                  th:classappend="'status-refund-' + ${#strings.toLowerCase(order.refundStatus)}"
+                                  th:text="'Refund ' + ${order.refundStatus}">Refund PENDING</span>
+                            <span th:text="${order.totalQuantity} + ' item(s)'">1 item(s)</span>
+                            <span th:text="${order.createdAtDisplay}">24 Dec 2026</span>
+                        </div>
+                    </div>
+
+                    <div class="cp-order-card-side">
+                        <span class="cp-order-total" th:text="${order.formattedTotal}">&#8377;0.00</span>
+                        <a class="btn btn-secondary btn-sm" th:href="@{/orders/{id}(id=${order.publicId})}">View details</a>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <nav th:replace="~{fragments/layout :: tabbar('orders')}"></nav>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

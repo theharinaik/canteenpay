@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create account - CanteenPay')}"></head>
+<body>
+    <a th:replace="~{fragments/layout :: skipLink}"></a>
+    <header th:replace="~{fragments/layout :: navbar('register')}"></header>
+
+    <main id="main-content" class="cp-main">
+        <div class="cp-container">
+            <section class="cp-auth-card">
+                <h1>Sign up</h1>
+                <p class="cp-page-subtitle">Create your student account with your college email.</p>
+
+                <form th:action="@{/register}" th:object="${registerRequest}" method="post" novalidate>
+                    <div class="field">
+                        <label for="fullName">Full name</label>
+                        <input id="fullName"
+                               type="text"
+                               th:field="*{fullName}"
+                               th:classappend="${#fields.hasErrors('fullName')} ? 'input-error'"
+                               autocomplete="name"
+                               placeholder="Your full name"
+                               autofocus>
+                        <div class="error-text" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                    </div>
+
+                    <div class="field">
+                        <label for="email">College email</label>
+                        <input id="email"
+                               type="email"
+                               th:field="*{email}"
+                               th:classappend="${#fields.hasErrors('email')} ? 'input-error'"
+                               autocomplete="email"
+                               placeholder="student@example.edu">
+
+                        <div class="error-text" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <div class="cp-password-wrap">
+                            <input id="password"
+                                   type="password"
+                                   th:field="*{password}"
+                                   th:classappend="${#fields.hasErrors('password')} ? 'input-error'"
+                                   autocomplete="new-password"
+                                   placeholder="At least 8 characters">
+                            <button class="cp-password-toggle"
+                                    type="button"
+                                    data-toggle-password="password"
+                                    aria-pressed="false"
+                                    aria-label="Show password">Show</button>
+                        </div>
+                        <div class="error-text" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                    </div>
+
+                    <div class="field">
+                        <label for="confirmPassword">Confirm password</label>
+                        <div class="cp-password-wrap">
+                            <input id="confirmPassword"
+                                   type="password"
+                                   th:field="*{confirmPassword}"
+                                   th:classappend="${#fields.hasErrors('confirmPassword')} ? 'input-error'"
+                                   autocomplete="new-password"
+                                   placeholder="Re-enter your password">
+                            <button class="cp-password-toggle"
+                                    type="button"
+                                    data-toggle-password="confirmPassword"
+                                    aria-pressed="false"
+                                    aria-label="Show confirm password">Show</button>
+                        </div>
+                        <div class="error-text" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                    </div>
+
+                    <button class="btn btn-primary btn-lg btn-full" type="submit">Create account</button>
+                </form>
+
+                <p class="cp-auth-switch">
+                    Already have an account? <a th:href="@{/login}">Log in</a>
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

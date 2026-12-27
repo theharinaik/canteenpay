@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Order Details - CanteenPay')}"></head>
+<body class="has-tabbar">
+    <a th:replace="~{fragments/layout :: skipLink}"></a>
+    <header th:replace="~{fragments/layout :: navbar('admin')}"></header>
+
+    <main id="main-content" class="cp-main">
+        <div class="cp-container">
+            <article class="cp-card">
+                <div class="cp-page-head">
+                    <div>
+                        <h1>Order Details</h1>
+                    </div>
+                    <div class="header-actions">
+                        <a class="btn btn-secondary btn-sm" th:href="@{/admin/orders}">All orders</a>
+                    </div>
+                </div>
+
+                <div th:replace="~{fragments/layout :: flash}"></div>
+
+                <div class="cp-meta-grid">
+                    <div>
+                        <div class="cp-meta-item-label">Order ID</div>
+                        <div class="cp-meta-item-value cp-mono cp-wrap-anywhere" th:text="${order.publicId}">00000000-0000-0000-0000-000000000000</div>
+                    </div>
+                    <div>
+                        <div class="cp-meta-item-label">Student</div>
+                        <div class="cp-meta-item-value cp-wrap-anywhere" th:text="${order.ownerFullName} + ' (' + ${order.ownerEmail} + ')'">Student</div>
+                    </div>
+                    <div>
+                        <div class="cp-meta-item-label">Status</div>
+                        <div class="cp-meta-item-value">
+                            <span class="status-badge"
+                                  th:classappend="'status-' + ${#strings.toLowerCase(order.status)}"
+                                  th:text="${order.status}">CREATED</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="cp-meta-item-label">Placed at</div>
+                        <div class="cp-meta-item-value" th:text="${order.createdAtDisplay}">26 Dec 2026</div>
+                    </div>
+                    <div>
+                        <div class="cp-meta-item-label">Updated at</div>
+                        <div class="cp-meta-item-value" th:text="${order.updatedAtDisplay}">26 Dec 2026</div>
+                    </div>
+                </div>
+
+                <div th:if="${order.payment != null}" class="payment-box">
+                    <strong>Payment details (Razorpay Test Mode)</strong>
+                    <div class="payment-details">
+                        <div>
+                            <span class="meta-label">Payment ID:</span>
+                            <span class="meta-value cp-mono cp-wrap-anywhere" th:text="${order.payment.razorpayPaymentId}">pay_xxx</span>
+                        </div>
+                        <div>
+                            <span class="meta-label">Status:</span>
+                            <span class="meta-value" th:text="${order.payment.status}">captured</span>
+                        </div>
+                        <div>
+                            <span class="meta-label">Method:</span>
+                            <span class="meta-value" th:text="${order.payment.method}">upi</span>
+                        </div>
+                    </div>
+                </div>
+
+                <section class="section-box" aria-labelledby="items-heading">
+                    <h2 id="items-heading">Items</h2>
+                    <div class="table-wrap">
+                        <table class="cp-table">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th class="num">Price</th>
+                                    <th class="num">Qty</th>
+                                    <th class="num">Line total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item : ${order.items}">
+                                    <td th:text="${item.itemName}">Item name</td>
+                                    <td class="num" th:text="${item.formattedUnitPrice}">&#8377;0.00</td>
+                                    <td class="num" th:text="${item.quantity}">1</td>
+                                    <td class="num" th:text="${item.formattedLineTotal}">&#8377;0.00</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="total-label">Total</td>
+                                    <td class="num total-value" th:text="${order.formattedTotal}">&#8377;0.00</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="section-box" aria-labelledby="refund-heading">
+                    <h2 id="refund-heading">Refund</h2>
+
+                    <div th:if="${order.refund != null}" class="cp-meta-grid">
+                        <div>
+                            <div class="cp-meta-item-label">Refund status</div>
+                            <div class="cp-meta-item-value">
+                                <span class="status-badge"
+                                      th:classappend="'status-refund-' + ${#strings.toLowerCase(order.refund.status)}"
+                                      th:text="${order.refund.status}">PENDING</span>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="cp-meta-item-label">Refund amount</div>
+                            <div class="cp-meta-item-value" th:text="${order.refund.formattedAmount}">&#8377;0.00</div>
+                        </div>
+                        <div>
+                            <div class="cp-meta-item-label">Razorpay refund ID</div>
+                            <div class="cp-meta-item-value cp-mono cp-wrap-anywhere"
+                                 th:text="${order.refund.razorpayRefundId != null ? order.refund.razorpayRefundId : 'Not assigned yet'}">rfnd_xxx</div>
+                        </div>
+                        <div>
+                            <div class="cp-meta-item-label">Reason</div>
+                            <div class="cp-meta-item-value cp-wrap-anywhere" th:text="${order.refund.reason}">Reason</div>
+                        </div>
+                        <div>
+                            <div class="cp-meta-item-label">Requested by</div>
+                            <div class="cp-meta-item-value cp-wrap-anywhere" th:text="${order.refund.requestedByEmail}">admin@example.edu</div>
+                        </div>
+                        <div>
+                            <div class="cp-meta-item-label">Updated at</div>
+                            <div class="cp-meta-item-value" th:text="${order.refund.updatedAtDisplay}">26 Dec 2026</div>
+                        </div>
+                    </div>
+
+                    <div th:if="${order.canCheckRefundStatus}" class="actions actions-left">
+                        <form th:action="@{/admin/orders/{id}/refund/check(id=${order.publicId})}" method="post">
+                            <button class="btn btn-secondary" type="submit">Check refund status</button>
+                        </form>
+                    </div>
+
+                    <div th:if="${order.canRequestRefund}">
+                        <div class="cp-test-mode-note">
+                            <span>Full refund uses the stored order total in Razorpay Test Mode. No real money moves.</span>
+                        </div>
+                        <form th:action="@{/admin/orders/{id}/refund(id=${order.publicId})}"
+                              method="post"
+                              class="refund-form"
+                              data-refund-form="true">
+                            <div class="field">
+                                <label for="reason" th:text="'Full refund reason (' + ${order.formattedTotal} + ')'">Full refund reason</label>
+                                <input id="reason"
+                                       name="reason"
+                                       type="text"
+                                       maxlength="200"
+                                       required
+                                       placeholder="e.g. Item out of stock">
+                                <div class="hint">Full refund only, using the order's stored total. Max 200 characters.</div>
+                            </div>
+                            <button class="btn btn-danger" type="submit">Issue full refund</button>
+                        </form>
+
+                        <dialog id="refund-confirm-dialog" class="cp-dialog" aria-labelledby="refund-dialog-title">
+                            <div class="cp-dialog-body">
+                                <h2 id="refund-dialog-title">Confirm full refund</h2>
+                                <p>
+                                    You are about to request a full refund of
+                                    <strong th:text="${order.formattedTotal}">&#8377;0.00</strong>
+                                    for order
+                                    <strong class="cp-mono" th:text="${#strings.substring(order.publicId.toString(), 0, 8)}">12345678</strong>
+                                    in Razorpay Test Mode.
+                                </p>
+                                <div class="alert alert-warning" role="note">
+                                    Reason: <span id="refund-dialog-reason"></span>
+                                </div>
+                                <div class="cp-dialog-actions">
+                                    <button id="refund-dialog-cancel" class="btn btn-secondary" type="button">Cancel</button>
+                                    <button id="refund-dialog-confirm" class="btn btn-danger" type="button">Confirm refund</button>
+                                </div>
+                            </div>
+                        </dialog>
+                    </div>
+
+                    <p th:if="${order.refund == null and !order.canRequestRefund}" class="hint">
+                        Refunds are available only for PAID orders with a captured payment.
+                    </p>
+                </section>
+
+                <section class="section-box" aria-labelledby="audit-heading">
+                    <h2 id="audit-heading">Admin audit log</h2>
+                    <p th:if="${#lists.isEmpty(order.auditLog)}" class="hint">No admin actions recorded for this order yet.</p>
+                    <ol class="cp-timeline" th:if="${!#lists.isEmpty(order.auditLog)}">
+                        <li class="cp-timeline-item" th:each="entry : ${order.auditLog}">
+                            <div class="cp-timeline-head">
+                                <span th:text="${entry.action}">REFUND_REQUESTED</span>
+                                <span th:text="${entry.createdAtDisplay}">26 Dec 2026</span>
+                            </div>
+                            <div class="cp-timeline-meta">
+                                <strong th:text="${entry.adminEmail}">admin@example.edu</strong>
+                                &bull;
+                                <span th:text="${entry.detail}">Reason</span>
+                            </div>
+                        </li>
+                    </ol>
+                </section>
+            </article>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <nav th:replace="~{fragments/layout :: tabbar('admin')}"></nav>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+    <script th:src="@{/js/admin.js}" defer></script>
+</body>
+</html>

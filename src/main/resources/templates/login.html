@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Log in - CanteenPay')}"></head>
+<body>
+    <a th:replace="~{fragments/layout :: skipLink}"></a>
+    <header th:replace="~{fragments/layout :: navbar('login')}"></header>
+
+    <main id="main-content" class="cp-main">
+        <div class="cp-container">
+            <section class="cp-auth-card">
+                <h1>Log in</h1>
+                <p class="cp-page-subtitle">Use your student account to order from the canteen.</p>
+
+                <div class="cp-flash-stack" aria-live="polite">
+                    <div th:if="${successMessage}" class="alert alert-success" role="status" th:text="${successMessage}"></div>
+                    <div th:if="${param.error}" class="alert alert-error" role="alert">
+                        Invalid email or password. Please try again.
+                    </div>
+                    <div th:if="${param.logout}" class="alert alert-info" role="status">
+                        You have been logged out safely.
+                    </div>
+                </div>
+
+                <form th:action="@{/login}" method="post">
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <input id="email" name="email" type="email" autocomplete="username" placeholder="student@example.edu" required autofocus>
+                    </div>
+
+                    <div class="field">
+                        <label for="password">Password</label>
+                        <div class="cp-password-wrap">
+                            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                            <button class="cp-password-toggle"
+                                    type="button"
+                                    data-toggle-password="password"
+                                    aria-pressed="false"
+                                    aria-label="Show password">Show</button>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary btn-lg btn-full" type="submit">Log in</button>
+                </form>
+
+                <p class="cp-auth-switch">
+                    New student? <a th:href="@{/register}">Sign up</a>
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

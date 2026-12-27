@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Checkout - CanteenPay')}"></head>
+<body class="has-tabbar">
+    <a th:replace="~{fragments/layout :: skipLink}"></a>
+    <header th:replace="~{fragments/layout :: navbar('orders')}"></header>
+
+    <main id="main-content" class="cp-main">
+        <div class="cp-container">
+            <article class="cp-receipt-card cp-receipt-narrow">
+                <h1>Complete Payment</h1>
+                <p class="cp-page-subtitle">
+                    Order total: <strong th:text="${checkout.formattedTotal}">&#8377;0.00</strong>
+                </p>
+
+                <div class="cp-test-mode-note">
+                    <span>Razorpay Test Mode &mdash; no real money is charged.</span>
+                    <span class="cp-secured-badge">Secured by Razorpay</span>
+                </div>
+
+                <div id="payment-message" class="alert alert-info" hidden></div>
+
+                <div id="checkout-config"
+                     hidden
+                     th:attr="data-key-id=${checkout.razorpayKeyId},
+                              data-order-id=${checkout.razorpayOrderId},
+                              data-amount=${checkout.amountPaise},
+                              data-currency=${checkout.currency},
+                              data-user-name=${checkout.userName},
+                              data-user-email=${checkout.userEmail},
+                              data-verify-url=@{/orders/{id}/payment/verify(id=${checkout.orderPublicId})}">
+                </div>
+
+                <form id="verify-form"
+                      th:action="@{/orders/{id}/payment/verify(id=${checkout.orderPublicId})}"
+                      method="post"
+                      hidden>
+                    <input type="hidden" id="razorpay_payment_id" name="razorpay_payment_id">
+                    <input type="hidden" id="razorpay_order_id" name="razorpay_order_id">
+                    <input type="hidden" id="razorpay_signature" name="razorpay_signature">
+                </form>
+
+                <div class="actions">
+                    <button id="open-checkout-btn" class="btn btn-primary btn-lg" type="button">Open payment popup</button>
+                    <a class="btn btn-secondary" th:href="@{/orders/{id}(id=${checkout.orderPublicId})}">Back to order</a>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <nav th:replace="~{fragments/layout :: tabbar('orders')}"></nav>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script th:src="@{/js/checkout.js}"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+name: Verify CanteenPay
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: canteenpay_ci
+          POSTGRES_DB: canteenpay_ci
+          POSTGRES_PASSWORD: ${{ github.run_id }}-ci-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U canteenpay_ci -d canteenpay_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Clean build and H2 tests
+        run: sh ./mvnw -B -ntp clean verify
+      - name: PostgreSQL tests
+        env:
+          SPRING_PROFILES_ACTIVE: test
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/canteenpay_ci
+          SPRING_DATASOURCE_USERNAME: canteenpay_ci
+          SPRING_DATASOURCE_PASSWORD: ${{ github.run_id }}-ci-only
+          SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
+        run: sh ./mvnw -B -ntp test

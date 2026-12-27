@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Order Summary - CanteenPay')}"></head>
+<body class="has-tabbar">
+    <a th:replace="~{fragments/layout :: skipLink}"></a>
+    <header th:replace="~{fragments/layout :: navbar('orders')}"></header>
+
+    <main id="main-content" class="cp-main">
+        <div class="cp-container">
+            <article class="cp-receipt-card">
+                <div class="cp-page-head">
+                    <div>
+                        <h1 th:text="${order.status == 'REFUNDED'} ? 'Order Refunded' : (${order.status == 'PAID'} ? 'Order Paid' : 'Order Details')">Order Details</h1>
+                    </div>
+                    <div class="header-actions">
+                        <a class="btn btn-secondary btn-sm" th:href="@{/orders}">My orders</a>
+                    </div>
+                </div>
+
+                <div th:replace="~{fragments/layout :: flash}"></div>
+
+                <ol class="cp-status-stepper"
+                    th:if="${order.status == 'CREATED' or order.status == 'PAID' or order.status == 'REFUNDED'}"
+                    aria-label="Order status progress">
+                    <li class="cp-status-step"
+                        th:classappend="${order.status == 'CREATED'} ? 'is-active' : 'is-done'">
+                        <span class="cp-status-dot" aria-hidden="true" th:text="${order.status == 'CREATED'} ? '1' : '&#10003;'">1</span>
+                        <span class="cp-status-label">CREATED</span>
+                    </li>
+                    <li class="cp-status-step"
+                        th:classappend="${order.status == 'PAID'} ? 'is-active' : (${order.status == 'REFUNDED'} ? 'is-done' : '')">
+                        <span class="cp-status-dot" aria-hidden="true" th:text="${order.status == 'REFUNDED'} ? '&#10003;' : '2'">2</span>
+                        <span class="cp-status-label">PAID</span>
+                    </li>
+                    <li class="cp-status-step"
+                        th:classappend="${order.status == 'REFUNDED'} ? 'is-active' : ''">
+                        <span class="cp-status-dot" aria-hidden="true">3</span>
+                        <span class="cp-status-label">REFUNDED</span>
+                    </li>
+                </ol>
+
+                <div th:if="${order.status == 'FAILED'}" class="alert alert-error" role="status">
+                    This order status is <strong>FAILED</strong>.
+                </div>
+                <div th:if="${order.status == 'CANCELLED'}" class="alert alert-info" role="status">
+                    This order status is <strong>CANCELLED</strong>.
+                </div>
+                <div th:if="${order.refundStatus == 'PENDING'}" class="alert alert-warning" role="status">
+                    Refund in progress. We will update this page as soon as Razorpay confirms it.
+                </div>
+                <div th:if="${order.status == 'REFUNDED'}" class="alert alert-success" role="status">
+                    This order has been refunded.
+                </div>
+
+                <div class="cp-meta-grid">
+                    <div>
+                        <div class="cp-meta-item-label">Order ID</div>
+                        <div class="cp-meta-item-value cp-mono cp-wrap-anywhere" th:text="${order.publicId}">00000000-0000-0000-0000-000000000000</div>
+                    </div>
+                    <div>
+                        <div class="cp-meta-item-label">Status</div>
+                        <div class="cp-meta-item-value">
+                            <span class="status-badge"
+                                  th:classappend="'status-' + ${#strings.toLowerCase(order.status)}"
+                                  th:text="${order.status}">CREATED</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="cp-meta-item-label">Placed at</div>
+                        <div class="cp-meta-item-value" th:text="${order.createdAtDisplay}">24 Dec 2026</div>
+                    </div>
+                </div>
+
+                <div th:if="${order.status == 'PAID' and order.payment != null}" class="payment-box">
+                    <strong>Payment confirmed. Show this order at the canteen counter.</strong>
+                    <div class="payment-details">
+                        <div>
+                            <span class="meta-label">Payment ID:</span>
+                            <span class="meta-value cp-mono cp-wrap-anywhere" th:text="${order.payment.razorpayPaymentId}">pay_xxx</span>
+                        </div>
+                        <div>
+                            <span class="meta-label">Method:</span>
+                            <span class="meta-value" th:text="${order.payment.method}">upi</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table class="cp-table cp-table-responsive cp-order-lines">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th class="num">Price</th>
+                                <th class="num">Qty</th>
+                                <th class="num">Line total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item : ${order.items}">
+                                <td data-label="Item">
+                                    <div class="cp-item-cell">
+                                        <img class="cp-thumb"
+                                             th:src="@{${item.imagePath}}"
+                                             width="48"
+                                             height="36"
+                                             loading="lazy"
+                                             th:alt="${item.itemName}">
+                                        <span th:text="${item.itemName}">Item name</span>
+                                    </div>
+                                </td>
+                                <td data-label="Price" class="num" th:text="${item.formattedUnitPrice}">&#8377;0.00</td>
+                                <td data-label="Qty" class="num" th:text="${item.quantity}">1</td>
+                                <td data-label="Line total" class="num" th:text="${item.formattedLineTotal}">&#8377;0.00</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" class="total-label">Total</td>
+                                <td class="num total-value" th:text="${order.formattedTotal}">&#8377;0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div th:if="${order.status == 'CREATED'}" class="cp-test-mode-note">
+                    <span>Razorpay Test Mode &mdash; no real money is charged.</span>
+                    <span class="cp-secured-badge">Secured by Razorpay</span>
+                </div>
+
+                <div class="actions actions-left">
+                    <form th:if="${order.status == 'CREATED'}"
+                          th:action="@{/orders/{id}/pay(id=${order.publicId})}"
+                          method="post">
+                        <button class="btn btn-primary btn-lg"
+                                type="submit"
+                                th:text="${showTryAgain} ? 'Try again' : 'Pay now'">Pay now</button>
+                    </form>
+                    <a class="btn btn-secondary" th:href="@{/menu}">Order more</a>
+                </div>
+            </article>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <nav th:replace="~{fragments/layout :: tabbar('orders')}"></nav>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

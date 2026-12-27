@@ -1,0 +1,28 @@
+# Development-only settings. Activate with: $env:SPRING_PROFILES_ACTIVE = "dev"
+spring:
+  thymeleaf:
+    cache: false
+
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+
+logging:
+  file:
+    name: logs/canteenpay-dev.log
+  logback:
+    rollingpolicy:
+      max-file-size: 5MB
+      max-history: 3
+
+---
+# Never inherit the development scheduler default in a cloud deployment.
+spring:
+  config:
+    activate:
+      on-profile: "!cloud"
+
+canteenpay:
+  recovery:
+    enabled: true

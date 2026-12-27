@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Orders - CanteenPay')}"></head>
+<body class="has-tabbar">
+    <a th:replace="~{fragments/layout :: skipLink}"></a>
+    <header th:replace="~{fragments/layout :: navbar('admin')}"></header>
+
+    <main id="main-content" class="cp-main">
+        <div class="cp-container">
+            <div class="cp-page-head">
+                <div>
+                    <h1>All Orders</h1>
+                    <p class="cp-page-subtitle">Counts cover all orders in the database across every page.</p>
+                </div>
+            </div>
+
+            <div th:replace="~{fragments/layout :: flash}"></div>
+
+            <section class="cp-summary-grid" aria-label="Order counts by status">
+                <div class="cp-stat-card">
+                    <div class="cp-stat-label">All</div>
+                    <div class="cp-stat-value" th:text="${statusCounts.all}">0</div>
+                </div>
+                <div class="cp-stat-card">
+                    <div class="cp-stat-label">CREATED</div>
+                    <div class="cp-stat-value" th:text="${statusCounts.created}">0</div>
+                </div>
+                <div class="cp-stat-card">
+                    <div class="cp-stat-label">PAID</div>
+                    <div class="cp-stat-value" th:text="${statusCounts.paid}">0</div>
+                </div>
+                <div class="cp-stat-card">
+                    <div class="cp-stat-label">REFUNDED</div>
+                    <div class="cp-stat-value" th:text="${statusCounts.refunded}">0</div>
+                </div>
+                <div class="cp-stat-card">
+                    <div class="cp-stat-label">FAILED / CANCELLED</div>
+                    <div class="cp-stat-value" th:text="${statusCounts.failedOrCancelled}">0</div>
+                </div>
+            </section>
+
+            <div class="cp-card">
+                <form class="filter-bar" th:action="@{/admin/orders}" method="get">
+                    <label for="admin-search" class="sr-only">Search by order ID or email</label>
+                    <input id="admin-search"
+                           type="search"
+                           name="q"
+                           placeholder="Search by order ID or student email"
+                           th:value="${orderPage.searchQuery}">
+                    <label for="admin-status" class="sr-only">Filter by status</label>
+                    <select id="admin-status" name="status">
+                        <option value="" th:selected="${orderPage.selectedStatus == ''}">All statuses</option>
+                        <option th:each="st : ${allStatuses}"
+                                th:value="${st.name()}"
+                                th:text="${st.name()}"
+                                th:selected="${orderPage.selectedStatus == st.name()}">CREATED</option>
+                    </select>
+                    <button class="btn btn-primary" type="submit">Apply</button>
+                    <a class="btn btn-secondary" th:href="@{/admin/orders}">Reset</a>
+                </form>
+
+                <p class="hint" th:text="'Total matching orders: ' + ${orderPage.totalElements}">Total matching orders: 0</p>
+
+                <div th:if="${#lists.isEmpty(orderPage.orders)}" class="cp-empty">
+                    <div class="cp-empty-icon" aria-hidden="true">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                    </div>
+                    <h2>No matching orders</h2>
+                    <p>No orders match your current search or status filter.</p>
+                    <a class="btn btn-secondary" th:href="@{/admin/orders}">Reset filters</a>
+                </div>
+
+                <div class="table-wrap" th:if="${!#lists.isEmpty(orderPage.orders)}">
+                    <table class="cp-table cp-table-responsive">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Student</th>
+                                <th>Status</th>
+                                <th class="num">Items</th>
+                                <th class="num">Total</th>
+                                <th>Placed</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="order : ${orderPage.orders}">
+                                <td data-label="Order ID">
+                                    <a class="order-link cp-mono"
+                                       th:href="@{/admin/orders/{id}(id=${order.publicId})}"
+                                       th:text="${#strings.substring(order.publicId.toString(), 0, 8)}">12345678</a>
+                                </td>
+                                <td data-label="Student" class="cp-wrap-anywhere" th:text="${order.ownerEmail}">student@example.edu</td>
+                                <td data-label="Status">
+                                    <span class="status-badge"
+                                          th:classappend="'status-' + ${#strings.toLowerCase(order.status)}"
+                                          th:text="${order.status}">CREATED</span>
+                                </td>
+                                <td data-label="Items" class="num" th:text="${order.totalQuantity}">1</td>
+                                <td data-label="Total" class="num" th:text="${order.formattedTotal}">&#8377;0.00</td>
+                                <td data-label="Placed" th:text="${order.createdAtDisplay}">26 Dec 2026</td>
+                                <td data-label="Action">
+                                    <a class="btn btn-secondary btn-sm"
+                                       th:href="@{/admin/orders/{id}(id=${order.publicId})}">Manage</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="pagination" th:if="${orderPage.totalPages > 1}">
+                    <a class="btn btn-secondary btn-sm"
+                       th:if="${orderPage.hasPrevious}"
+                       th:href="@{/admin/orders(page=${orderPage.page - 1},status=${orderPage.selectedStatus},q=${orderPage.searchQuery})}">Previous</a>
+                    <span class="hint" th:text="'Page ' + (${orderPage.page} + 1) + ' of ' + ${orderPage.totalPages}">Page 1 of 1</span>
+                    <a class="btn btn-secondary btn-sm"
+                       th:if="${orderPage.hasNext}"
+                       th:href="@{/admin/orders(page=${orderPage.page + 1},status=${orderPage.selectedStatus},q=${orderPage.searchQuery})}">Next</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <nav th:replace="~{fragments/layout :: tabbar('admin')}"></nav>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

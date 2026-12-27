@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-label="Canteen dish illustration">
+  <rect width="320" height="200" fill="#F8FAFC"/>
+  <circle cx="64" cy="48" r="42" fill="#F97316" opacity="0.14"/>
+  <circle cx="264" cy="156" r="44" fill="#0F172A" opacity="0.06"/>
+  <ellipse cx="160" cy="148" rx="92" ry="16" fill="#0F172A" opacity="0.1"/>
+  <rect x="78" y="132" width="164" height="14" rx="7" fill="#0F172A"/>
+  <path d="M98 128c0-36 28-64 62-64s62 28 62 64H98z" fill="#FFF9F2" stroke="#CBD5E1" stroke-width="3"/>
+  <circle cx="160" cy="54" r="10" fill="#F97316"/>
+  <path d="M122 114c6-20 20-34 38-34" fill="none" stroke="#F97316" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+</svg>

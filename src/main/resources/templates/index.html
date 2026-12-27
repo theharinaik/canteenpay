@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${appName} + ' - College Canteen')}"></head>
+<body sec:authorize="isAuthenticated()" class="has-tabbar">
+    <a th:replace="~{fragments/layout :: skipLink}"></a>
+    <header th:replace="~{fragments/layout :: navbar('home')}"></header>
+
+    <main id="main-content" class="cp-main">
+        <div class="cp-container">
+            <section class="cp-signed-in-home">
+                <h1>Welcome back</h1>
+                <p class="cp-signed-in-email" sec:authentication="name">student@example.edu</p>
+                <div class="actions">
+                    <a class="btn btn-primary btn-lg" th:href="@{/menu}">Browse menu</a>
+                    <a class="btn btn-secondary btn-lg" th:href="@{/orders}">My orders</a>
+                    <a class="btn btn-secondary btn-lg" sec:authorize="hasRole('ADMIN')" th:href="@{/admin/orders}">Admin orders</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+    <nav th:replace="~{fragments/layout :: tabbar('home')}"></nav>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+<body sec:authorize="isAnonymous()">
+    <main class="cp-welcome-screen">
+        <svg viewBox="0 0 220 148" width="200" aria-hidden="true" fill="none"
+             stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="110" cy="122" rx="87" ry="13" fill="var(--color-soft-caramel)" stroke="none"/>
+            <path d="M30 117h158q-9 13-79 13t-79-13Z" fill="var(--color-surface)"/>
+            <path d="M154 65c44-16 39 37-13 38l5-10c34-3 35-29 8-18Z" fill="var(--color-surface)"/>
+            <path d="M53 60q3 42 33 56h39q29-14 32-56Z" fill="var(--color-surface)"/>
+            <ellipse cx="105" cy="60" rx="52" ry="9" fill="var(--color-soft-caramel)"/>
+            <path d="M64 64q40-12 82 0-40 10-82 0Z" fill="currentColor" stroke="none"/>
+            <path d="M67 79q4 16 18 25M91 42c9-10-13-14-2-25m17 22c11-12-13-18 1-33m15 36c9-10-10-14 0-23"/>
+            <path d="M26 72h12m-6-6v12m135-43h14m-7-7v14M44 39l6 6m-17 4 8 2"/>
+        </svg>
+        <h1 class="cp-welcome-heading" th:attr="aria-label='Welcome to ' + ${appName}">
+            <span>Welcome to</span>
+            <th:block th:text="${appName}">CanteenPay</th:block>
+        </h1>
+        <a class="btn btn-primary btn-lg" th:href="@{/login}">
+            Click to enter
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 12h16m-7-7 7 7-7 7"/>
+            </svg>
+        </a>
+    </main>
+</body>
+</html>

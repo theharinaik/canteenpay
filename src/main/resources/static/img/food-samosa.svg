@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-label="Samosa illustration">
+  <rect width="320" height="200" fill="#FEF3C7"/>
+  <circle cx="52" cy="44" r="42" fill="#F59E0B" opacity="0.2"/>
+  <ellipse cx="160" cy="148" rx="108" ry="22" fill="#92400E" opacity="0.12"/>
+  <ellipse cx="160" cy="136" rx="100" ry="30" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="3"/>
+  <polygon points="88,136 132,68 176,136" fill="#B45309" stroke="#78350F" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="100,132 132,80 164,132" fill="#F59E0B"/>
+  <polygon points="148,142 190,74 234,142" fill="#D97706" stroke="#92400E" stroke-width="2.5" stroke-linejoin="round"/>
+  <polygon points="160,138 190,86 222,138" fill="#FBBF24"/>
+  <path d="M132 82l-16 44" stroke="#FEF3C7" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+  <path d="M190 88l-16 44" stroke="#FEF3C7" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="238" cy="150" r="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+  <circle cx="238" cy="150" r="10" fill="#DC2626" opacity="0.85"/>
+</svg>

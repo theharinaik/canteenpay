@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle}">CanteenPay - College Canteen</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<a th:fragment="skipLink" class="skip-link" href="#main-content">Skip to main content</a>
+
+<header th:fragment="navbar(activePage)"
+        class="cp-nav-header"
+        th:classappend="${activePage == 'welcome'} ? 'cp-espresso-header' : ''">
+    <div class="cp-container cp-nav-inner">
+        <a class="cp-brand" th:href="@{/}" aria-label="CanteenPay home">
+            <svg class="cp-brand-mark" viewBox="0 0 64 64" width="34" height="34" aria-hidden="true">
+                <rect width="64" height="64" rx="16" fill="#8A5530"/>
+                <path d="M16 42h32a2 2 0 0 1 0 4H16a2 2 0 0 1 0-4z" fill="#E6BA95"/>
+                <path d="M18 39c0-9.94 6.27-18 14-18s14 8.06 14 18H18z" fill="#FAF6F0"/>
+                <circle cx="32" cy="17" r="4" fill="#E6BA95"/>
+                <path d="M24 35c1.5-5.5 4.8-9 8-9" fill="none" stroke="#8A5530" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <span>CanteenPay</span>
+        </a>
+
+        <!-- Desktop navigation for signed-in users -->
+        <th:block sec:authorize="isAuthenticated()">
+            <nav class="cp-nav-links cp-desktop-nav" aria-label="Primary navigation">
+                <div class="cp-nav-group">
+                    <a class="cp-nav-link" th:classappend="${activePage == 'home'} ? 'is-active' : ''" th:href="@{/}">Home</a>
+                    <a class="cp-nav-link" th:classappend="${activePage == 'menu'} ? 'is-active' : ''" th:href="@{/menu}">Menu</a>
+                    <a class="cp-nav-link" th:classappend="${activePage == 'orders'} ? 'is-active' : ''" th:href="@{/orders}">My orders</a>
+                    <a class="cp-nav-link" sec:authorize="hasRole('ADMIN')" th:classappend="${activePage == 'admin'} ? 'is-active' : ''" th:href="@{/admin/orders}">Admin orders</a>
+                    <span class="cp-nav-user" sec:authentication="name">student@example.edu</span>
+                    <form class="cp-nav-logout" th:action="@{/logout}" method="post">
+                        <button class="btn btn-secondary btn-sm" type="submit">Log out</button>
+                    </form>
+                </div>
+            </nav>
+
+            <!-- Compact logout button on phones while main links live in bottom tab bar -->
+            <div class="cp-mobile-auth-slot">
+                <form class="cp-nav-logout" th:action="@{/logout}" method="post">
+                    <button class="btn btn-secondary btn-sm" type="submit">Log out</button>
+                </form>
+            </div>
+        </th:block>
+
+        <!-- Signed-out /login and /register show only one quiet link to the other page.
+             Signed-out welcome shows logo only. -->
+        <nav sec:authorize="isAnonymous()"
+             th:if="${activePage == 'login' or activePage == 'register' or activePage == ''}"
+             aria-label="Account navigation">
+            <a th:if="${activePage == 'login'}" class="cp-nav-link" th:href="@{/register}">Create account</a>
+            <a th:if="${activePage == 'register' or activePage == ''}" class="cp-nav-link" th:href="@{/login}">Log in</a>
+        </nav>
+    </div>
+</header>
+
+<!-- Mobile-only bottom tab bar (real routes only; hidden on welcome, login, and register) -->
+<nav th:fragment="tabbar(activePage)"
+     sec:authorize="isAuthenticated()"
+     class="cp-tabbar"
+     aria-label="Mobile navigation">
+    <ul class="cp-tabbar-list">
+        <li class="cp-tabbar-item">
+            <a class="cp-tabbar-link" th:href="@{/}" th:attr="aria-current=${activePage == 'home'} ? 'page' : null">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
+                </svg>
+                <span>Home</span>
+            </a>
+        </li>
+        <li class="cp-tabbar-item">
+            <a class="cp-tabbar-link" th:href="@{/menu}" th:attr="aria-current=${activePage == 'menu'} ? 'page' : null">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="2"/>
+                    <line x1="7" y1="9" x2="17" y2="9"/>
+                    <line x1="7" y1="13" x2="17" y2="13"/>
+                    <line x1="7" y1="17" x2="13" y2="17"/>
+                </svg>
+                <span>Menu</span>
+            </a>
+        </li>
+        <li class="cp-tabbar-item">
+            <a class="cp-tabbar-link" th:href="@{/orders}" th:attr="aria-current=${activePage == 'orders'} ? 'page' : null">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                </svg>
+                <span>My orders</span>
+            </a>
+        </li>
+        <li class="cp-tabbar-item" sec:authorize="hasRole('ADMIN')">
+            <a class="cp-tabbar-link" th:href="@{/admin/orders}" th:attr="aria-current=${activePage == 'admin'} ? 'page' : null">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                <span>Admin</span>
+            </a>
+        </li>
+    </ul>
+</nav>
+
+<div th:fragment="flash" class="cp-flash-stack" aria-live="polite" aria-atomic="true">
+    <div th:if="${paymentSuccess}" class="alert alert-success" role="status" th:text="${paymentSuccess}"></div>
+    <div th:if="${paymentInfo}" class="alert alert-info" role="status" th:text="${paymentInfo}"></div>
+    <div th:if="${paymentError}" class="alert alert-error" role="alert" th:text="${paymentError}"></div>
+    <div th:if="${adminSuccess}" class="alert alert-success" role="status" th:text="${adminSuccess}"></div>
+    <div th:if="${adminInfo}" class="alert alert-info" role="status" th:text="${adminInfo}"></div>
+    <div th:if="${adminError}" class="alert alert-error" role="alert" th:text="${adminError}"></div>
+    <div th:if="${orderError}" class="alert alert-error" role="alert" th:text="${orderError}"></div>
+</div>
+
+<footer th:fragment="footer" class="cp-footer">
+    <div class="cp-container cp-footer-inner">
+        <p class="cp-footer-brand">CanteenPay &mdash; College Canteen Ordering</p>
+        <div class="cp-footer-note">Razorpay Test Mode &mdash; no real money is charged</div>
+    </div>
+</footer>
+
+<th:block th:fragment="scripts">
+    <script th:src="@{/js/ui.js}" defer></script>
+</th:block>
+
+</body>
+</html>

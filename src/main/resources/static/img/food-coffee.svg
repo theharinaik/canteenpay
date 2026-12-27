@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200" role="img" aria-label="Cold Coffee illustration">
+  <rect width="320" height="200" fill="#EFF6FF"/>
+  <circle cx="62" cy="48" r="44" fill="#0F172A" opacity="0.06"/>
+  <circle cx="262" cy="160" r="38" fill="#F97316" opacity="0.14"/>
+  <ellipse cx="160" cy="164" rx="52" ry="12" fill="#0F172A" opacity="0.12"/>
+  <!-- Straw -->
+  <path d="M168 38l16-18h14" fill="none" stroke="#C2410C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Glass body -->
+  <polygon points="124,62 196,62 184,160 136,160" fill="#78350F"/>
+  <polygon points="127,82 193,82 184,160 136,160" fill="#92400E"/>
+  <rect x="132" y="102" width="16" height="16" rx="4" transform="rotate(14 140 110)" fill="#FFF9F2" opacity="0.35"/>
+  <rect x="158" y="122" width="14" height="14" rx="4" transform="rotate(-12 165 129)" fill="#FFF9F2" opacity="0.35"/>
+  <polygon points="122,60 198,60 185,162 135,162" fill="none" stroke="#0F172A" stroke-width="3" stroke-linejoin="round" opacity="0.25"/>
+  <!-- Foam dome -->
+  <path d="M122 62c0-20 17-30 38-30s38 10 38 30z" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+  <path d="M138 50c12-6 30-6 44 0" fill="none" stroke="#92400E" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+  <circle cx="152" cy="40" r="2.5" fill="#78350F"/>
+  <circle cx="166" cy="44" r="2" fill="#78350F"/>
+</svg>
